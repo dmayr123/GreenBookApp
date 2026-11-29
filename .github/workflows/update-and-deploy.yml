@@ -18,6 +18,7 @@ on:
   schedule:
     # 06:00 UTC on the 6th of each month. FDA publishes the new Green Book
     # edition monthly but not on a fixed day; the 6th leaves room for it.
+    # Keep this string identical to the one in the keepalive job's `if:`.
     - cron: "0 6 6 * *"
     # Mondays, 11:00 UTC (early morning Central). Weekly runs refresh only
     # FDA's animal drug shortage and discontinuation lists and rebuild the
@@ -302,3 +303,57 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # ---------------------------------------------------------------------------
+  # Keep the schedule from switching itself off.
+  #
+  # GitHub disables the cron triggers of a public repository after 60 days
+  # with no repository *activity*, and a workflow merely running does not
+  # count -- commits do. Nothing above is ever pushed back, so a repo that
+  # only updates on schedule looks abandoned from the outside and GitHub
+  # eventually mails "this workflow will be disabled" and stops the crons.
+  #
+  # This job writes the run time to .github/last-activity.txt and pushes it
+  # after the monthly run (and any manual run), which resets that 60-day
+  # clock -- one small commit a month, well inside the limit. The weekly
+  # Monday runs deliberately skip it to keep the history quiet. The
+  # file sits outside the `push:` path filter at the top of this workflow and
+  # the message carries [skip ci], so the commit never starts another build.
+  #
+  # Set a repository secret KEEPALIVE_TOKEN to a fine-grained personal access
+  # token scoped to this repository only, with Contents: Read and write
+  # (Settings -> Secrets and variables -> Actions -> New repository secret).
+  # A push made with the built-in GITHUB_TOKEN is attributed to
+  # github-actions[bot], and GitHub has never documented whether bot commits
+  # reset the clock; with the PAT the commit is the owner's and certainly
+  # does. Without the secret the job still tries GITHUB_TOKEN rather than
+  # failing -- best effort instead of no effort.
+  #
+  # Runs with `always()` so a failed data refresh still counts as activity:
+  # a broken scrape must not be the reason the schedule dies too.
+  # ---------------------------------------------------------------------------
+  keepalive:
+    needs: build
+    if: >-
+      always() &&
+      ((github.event_name == 'schedule' && github.event.schedule == '0 6 6 * *') ||
+       github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # scoped to this job; `build` stays read-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.KEEPALIVE_TOKEN || secrets.GITHUB_TOKEN }}
+          persist-credentials: true
+
+      - name: Record this run as repository activity
+        run: |
+          printf 'Last automated run: %s\n' "$(date -u '+%Y-%m-%d %H:%M UTC')" \
+            > .github/last-activity.txt
+          git config user.name  "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add .github/last-activity.txt
+          # Nothing to commit (two runs in the same minute) is not a failure.
+          git commit -m "Keep the scheduled workflow alive [skip ci]" || exit 0
+          git push || { git pull --rebase && git push; }

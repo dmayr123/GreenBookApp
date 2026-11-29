@@ -160,8 +160,10 @@ pipeline is the numbered scripts in `R/` (`01`–`08`); the app is `app/`.
   runs and Pages deploys don't count, and the workflow pushes nothing, so the
   repo looked idle since 18 Sep. A `keepalive` job was added to
   `update-and-deploy.yml`. *[S2 2026-11-19]*
-  - It writes `.github/last-activity.txt` after scheduled or manual runs and
-    pushes it with `[skip ci]`. The file is outside the push path filter, so
+  - It writes `.github/last-activity.txt` and pushes it with `[skip ci]`.
+    On 2026-11-29 this was narrowed to the monthly run (cron `0 6 6 * *`) plus
+    manual runs, about one commit a month. Weekly runs skip it so the history
+    stays quiet. The file is outside the push path filter, so
     the push can't loop.
   - It runs with `always()`, so a failed scrape still counts as activity.
   - `contents: write` is scoped to that job.
@@ -187,11 +189,10 @@ pipeline is the numbered scripts in `R/` (`01`–`08`); the app is `app/`.
 - Latest FDA changelog in the repo: **2026-10-06** (2 new applications:
   MULTIMIN Selenium Free and a Cronus florfenicol/flunixin generic). That file
   is untracked locally.
-- **The S2 keepalive job is NOT committed.** At the end of S2 the change to
-  `.github/workflows/update-and-deploy.yml` and the new
-  `.github/last-activity.txt` were left uncommitted, pending the user's OK.
-  The last commit before this file was 18 Sep, more than 60 days ago, so the
-  scheduled runs may already be disabled.
+- **The keepalive job was committed and pushed on 2026-11-29**, changed to
+  run monthly. It was left uncommitted at the end of S2, and there had been
+  no commit since 18 Sep, so the scheduled runs may have been disabled before
+  this push. *[S3 2026-11-29]*
 - Adverse-event coverage after the first local run was 366 of 415 ingredients;
   weekly runs fill in the rest. *[S1 2026-09-18]*
 - `.claude/launch.json` (local preview config, port 7793) is deliberately kept
@@ -199,8 +200,7 @@ pipeline is the numbered scripts in `R/` (`01`–`08`); the app is `app/`.
 
 ## Open next steps
 
-1. **Commit and push the keepalive job** (`.github/workflows/update-and-deploy.yml`,
-   `.github/last-activity.txt`). *[S2 2026-11-19]*
+1. ~~Commit and push the keepalive job~~. Done 2026-11-29, monthly only.
 2. **Re-enable the workflow if GitHub already disabled it:** use the "Enable
    workflow" button on the Actions tab. *[S2 2026-11-19]*
 3. **Add the `KEEPALIVE_TOKEN` repository secret**: a fine-grained PAT for this
