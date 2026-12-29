@@ -1098,6 +1098,11 @@ server <- function(input, output, session) {
     } else character()
     guides <- match_guidelines(GUIDELINES, classes, unique(sp$speciesGroup))
 
+    # AMDUCA permits extra-label use only of fully approved drugs, so not of
+    # conditionally approved ones, or ones whose conditional approval has ended.
+    ended      <- app$category == UNAPPROVED_CATEGORY
+    elu_barred <- isTRUE(app$isConditional) || ended
+
     tagList(
       # -- identity ----------------------------------------------------------
       card(card_body(
@@ -1245,9 +1250,20 @@ server <- function(input, output, session) {
         div(class = "disclaimer mb-3",
           strong("FDA-labeled use. "),
           "Everything in this section is taken from the approved label as ",
-          "published by FDA. Any use outside these species, doses, routes or ",
-          "indications is extra-label and is your professional responsibility ",
-          "under AMDUCA. This app does not provide extra-label dosing.",
+          "published by FDA. ",
+          if (elu_barred)
+            tagList(
+              strong("Extra-label use is not permitted. "),
+              if (ended)
+                "AMDUCA allows it only for fully approved drugs, and this drug is no longer approved."
+              else paste0(
+                "This drug is conditionally approved, and AMDUCA allows ",
+                "extra-label use only for fully approved drugs. Use it only for ",
+                "the species, doses, routes and indications on the label."))
+          else paste0(
+            "Any use outside these species, doses, routes or ",
+            "indications is extra-label and is your professional responsibility ",
+            "under AMDUCA. This app does not provide extra-label dosing."),
           br(), br(),
           strong("This tool is not a substitute for the approved product "),
           strong("label or for Animal Drugs @ FDA. "),
@@ -1339,11 +1355,15 @@ server <- function(input, output, session) {
                  rel = "noopener",
                  strong(guides$organization[i]), " — ", guides$title[i])
         })),
-        hr(),
-        p(class = "text-muted small mb-0",
-          "For extra-label dosing, consult Plumb's Veterinary Drug Handbook ",
-          "or another licensed formulary. This app deliberately does not ",
-          "reproduce copyrighted formulary content.")
+        # Never point to extra-label doses where extra-label use is barred.
+        if (!elu_barred)
+          tagList(
+            hr(),
+            p(class = "text-muted small mb-0",
+              "For extra-label dosing, consult Plumb's Veterinary Drug Handbook ",
+              "or another licensed formulary. This app deliberately does not ",
+              "reproduce copyrighted formulary content."))
+        else NULL
       ))
     )
   })
