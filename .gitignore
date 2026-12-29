@@ -25,3 +25,9 @@ logs/
 # WebAssembly runtime is ~100 MB and would bloat the repo every month.
 /docs/
 /build/
+
+# Plain web version: built by web/build.R, and the reference output its tests
+# compare against. Both are regenerable.
+/web/dist/
+/web/.dist-new/
+/web/tests/ref/

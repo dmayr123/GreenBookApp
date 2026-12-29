@@ -3,9 +3,9 @@
 # run refreshes only FDA's animal drug shortage lists (R/05_availability.R).
 #
 # The site is built here and uploaded as a Pages artifact rather than being
-# committed. That matters: the compiled site is ~100 MB (most of it the
-# WebAssembly R runtime), so committing it every month would grow the
-# repository without bound. Nothing generated is ever pushed back.
+# committed. That matters: the compiled site is ~60 MB (one finished page per
+# drug), so committing it every month would grow the repository without bound.
+# Nothing generated is ever pushed back.
 #
 # data/raw is cached between runs, so only the first run pays for the full
 # ~5,000-request crawl of FDA's API. Later runs diff the catalog and
@@ -32,7 +32,9 @@ on:
       # Rebuild when the app or pipeline changes, but not for README-only edits.
       - "app/**"
       - "R/**"
-      - "scripts/build_static_site.R"
+      - "web/**"
+      - "!web/README.md"
+      - "!web/tests/**"
       - "data/reference/**"
       - ".github/workflows/update-and-deploy.yml"
 
@@ -71,7 +73,7 @@ jobs:
             any::shiny, any::bslib, any::reactable, any::dplyr, any::tidyr,
             any::stringr, any::purrr, any::readr, any::tibble, any::jsonlite,
             any::httr2, any::arrow, any::fs, any::glue, any::prettyunits,
-            any::shinylive, any::rvest
+            any::htmltools, any::rvest
 
       # Restoring the raw payloads turns the monthly run into an incremental
       # diff instead of a full re-crawl. The key rotates monthly so the cache
@@ -266,15 +268,19 @@ jobs:
               --body "$body" \
             || echo "Could not file the issue."
 
+      # The plain web version (web/README.md). It stops, leaving the published
+      # site as it was, if a clinical table is missing or a page is incomplete.
+      # To go back to the shinylive site: run scripts/build_static_site.R here,
+      # use `docs` for both paths below, and add any::shinylive above.
       - name: Build the static site
-        run: Rscript scripts/build_static_site.R
+        run: Rscript web/build.R
 
       # The built site is kept as a normal artifact regardless, so it can be
       # downloaded and inspected even when publishing is switched off.
       - uses: actions/upload-artifact@v4
         with:
           name: static-site
-          path: docs
+          path: web/dist
           retention-days: 14
 
       - uses: actions/configure-pages@v5
@@ -283,7 +289,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         if: vars.PUBLISH_PAGES == 'true'
         with:
-          path: docs
+          path: web/dist
 
   # Publishing is opt-in via a repository variable rather than automatic.
   #

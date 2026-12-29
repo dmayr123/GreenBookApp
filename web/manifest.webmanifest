@@ -1,0 +1,10 @@
+{
+  "name": "Green Book Drug Finder",
+  "short_name": "Green Book",
+  "description": "FDA-approved animal drug products, searchable by species.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f8f9",
+  "theme_color": "#0b6b5e",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

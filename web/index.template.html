@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Green Book Drug Finder</title>
+<meta name="description" content="FDA-approved animal drug products, searchable by species. Not a substitute for the approved label or for Animal Drugs @ FDA.">
+<meta name="theme-color" content="#0b6b5e">
+<meta name="apple-mobile-web-app-title" content="Green Book">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="bootstrap.min.css?v={{VERSION}}">
+<link rel="stylesheet" href="style.css?v={{VERSION}}">
+<!-- Loaded after the page is drawn, so an unreachable font server cannot hold it up. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+</head>
+<body data-version="{{VERSION}}" data-stale-days="{{STALE_DAYS}}" data-guideline-years="{{GUIDELINE_YEARS}}">
+<main class="gb-page">
+<noscript><div class="load-error">This page needs JavaScript to search and show drug information.</div></noscript>
+
+<section id="view-home" hidden>
+{{HOME}}
+</section>
+
+<section id="view-results" hidden>
+  <nav class="gb-crumbs"><a href="#/">← Home</a><span id="species_badge" class="badge-cat cat-approved" hidden></span></nav>
+  <div class="card gb-card"><div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-5">
+        <label class="form-label" for="query">Search</label>
+        <input id="query" type="search" class="form-control" autocomplete="off" placeholder="Trade name, ingredient, sponsor, application no.">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="species_sel">Species</label>
+        <select id="species_sel" class="form-select">{{SPECIES_OPTIONS}}</select>
+      </div>
+      <fieldset class="col-md-4">
+        <legend class="form-label fs-6">Product type</legend>
+        {{CATEGORY_BOXES}}
+      </fieldset>
+    </div>
+    <div class="d-flex flex-wrap gap-3 mt-3">
+      <div class="form-check"><input class="form-check-input" type="checkbox" id="deep"><label class="form-check-label" for="deep">Also search indications and strengths</label></div>
+      <div class="form-check"><input class="form-check-input" type="checkbox" id="withdrawn"><label class="form-check-label" for="withdrawn">Include voluntarily withdrawn</label></div>
+    </div>
+  </div></div>
+  <div id="result_count" class="mt-2 mb-2" role="status"></div>
+  <div class="card gb-card"><div class="card-body" id="results"></div></div>
+</section>
+
+<section id="view-drug" hidden>
+  <nav class="gb-crumbs"><a id="back_results" href="#/results">← Back to results</a><a href="#/">Home</a></nav>
+  <div id="detail"></div>
+</section>
+</main>
+
+<dialog id="update_dialog" aria-label="Monthly drug update"><div class="dlg">
+  <h4>Monthly drug update</h4>
+{{UPDATE_REPORT}}
+  <form method="dialog" class="text-end mt-3"><button class="btn btn-secondary">Close</button></form>
+</div></dialog>
+
+<script src="app.js?v={{VERSION}}"></script>
+</body>
+</html>

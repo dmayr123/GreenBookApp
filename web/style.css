@@ -1,0 +1,256 @@
+:root { --gb-ink:#1c2b33; --gb-accent:#0b6b5e; --gb-line:#dfe6e9; }
+body {
+  background:#f6f8f9;
+  /* Single quotes throughout this stylesheet: it is a double-quoted R string,
+     and a double quote here ends it. That mistake once shipped a file R could
+     not parse, which reached the browser as a blank page. */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+               'Helvetica Neue', Arial, sans-serif;
+}
+.gb-hero { padding: 2rem 0 1rem; }
+.gb-hero h1 { font-weight: 700; letter-spacing:-.02em; color:var(--gb-ink); }
+.gb-sub { color:#5a6b74; max-width: 46rem; }
+
+.species-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+  gap:.75rem; margin-top:1rem;
+}
+.species-tile {
+  border:1px solid var(--gb-line); border-radius:14px; background:#fff;
+  padding:1rem .5rem; text-align:center; cursor:pointer; width:100%;
+  transition:transform .08s ease, box-shadow .08s ease, border-color .08s;
+}
+.species-tile:hover { transform:translateY(-2px);
+  box-shadow:0 6px 18px rgba(12,40,50,.10); border-color:var(--gb-accent); }
+.species-tile.empty { opacity:.45; }
+.species-tile .icon { font-size:2rem; line-height:1; display:block; }
+.species-tile .label { font-weight:600; color:var(--gb-ink); margin-top:.4rem;
+  display:block; font-size:.95rem; }
+.species-tile .count { color:#7b8b94; font-size:.78rem; }
+.species-tile .major { font-size:.66rem; text-transform:uppercase;
+  letter-spacing:.06em; color:var(--gb-accent); }
+
+.badge-cat { font-size:.72rem; font-weight:700; padding:.22rem .55rem;
+  border-radius:999px; white-space:nowrap; }
+.cat-approved   { background:#e4f1ec; color:#0b6b5e; }
+.cat-generic    { background:#e7eef7; color:#23558c; }
+.cat-conditional{ background:#fdf0dc; color:#8a5310; }
+.cat-eua        { background:#f6e6f0; color:#7c2a5c; }
+/* Solid, unlike the other types: this product cannot legally be sold. */
+.cat-unapproved { background:#8f1d14; color:#fff; }
+.cat-other      { background:#eceff1; color:#546069; }
+/* Withdrawn is slate rather than red: red now means RX, and the two sit side
+   by side in the Status column. */
+.badge-withdrawn{ background:#e6e9ec; color:#3d4a52; font-size:.72rem;
+  font-weight:700; padding:.22rem .55rem; border-radius:999px; }
+
+/* Dispensing class, shown in the Status column and on the drug page. */
+.disp-rx    { background:#fbe1de; color:#a4241b; }
+.disp-otc   { background:#ece7f8; color:#51369e; }
+.disp-vfd   { background:#fcebdc; color:#94470f; }
+.disp-mixed { background:#eceff1; color:#546069; }
+.status-cell { line-height:1.9; white-space:nowrap; }
+
+/* Availability alert at the top of a drug page. */
+.avail-alert { display:flex; gap:.75rem; align-items:flex-start;
+  border:1px solid; border-radius:10px; padding:.8rem 1rem; margin-top:.9rem; }
+.avail-alert + .avail-alert { margin-top:.5rem; }
+.avail-icon { flex:0 0 1.7rem; height:1.7rem; border-radius:50%; color:#fff;
+  font-weight:800; font-size:1.05rem; line-height:1.7rem; text-align:center; }
+.avail-title { font-weight:700; margin-bottom:.15rem; }
+.avail-body { font-size:.9rem; }
+.avail-body .avail-meta { font-size:.8rem; opacity:.85; margin-top:.3rem; }
+.avail-shortage { background:#fdecea; border-color:#f2c2bc; color:#6e1a13; }
+.avail-shortage .avail-icon { background:#b42318; }
+.avail-discontinued { background:#fff4e3; border-color:#efd2a4; color:#633d0c; }
+.avail-discontinued .avail-icon { background:#b86e00; }
+.avail-shortage a, .avail-discontinued a { color:inherit;
+  text-decoration:underline; }
+.avail-quiet { display:flex; gap:.5rem; align-items:baseline; margin-top:.9rem;
+  font-size:.85rem; color:#5a6b74; }
+.avail-quiet .avail-dot { width:.5rem; height:.5rem; border-radius:50%;
+  background:#3f9b6e; flex:0 0 auto; align-self:center; }
+.avail-quiet.stale .avail-dot { background:#c98a1b; }
+.avail-quiet.info .avail-dot { background:#3b6fb0; }
+.avail-recall { background:#fdecea; border-color:#f2c2bc; color:#6e1a13; }
+.avail-recall .avail-icon { background:#b42318; }
+.avail-prohibited { background:#f6ecf6; border-color:#dcc2dc; color:#5a1f55; }
+.avail-prohibited .avail-icon { background:#7c2a72; }
+.avail-recall a, .avail-prohibited a { color:inherit; text-decoration:underline; }
+
+/* DEA schedule badge, beside RX/OTC. */
+.disp-cs { background:#fff1c2; color:#6b4f00; }
+
+/* Header flag badges on the drug page. */
+.flag-badge { font-size:.72rem; font-weight:700; padding:.22rem .55rem;
+  border-radius:999px; white-space:nowrap; }
+.flag-prohibited { background:#f6ecf6; color:#7c2a72; }
+.flag-mdr1       { background:#fdf0dc; color:#8a5310; }
+.flag-antimicrobial { background:#e6f2f4; color:#155e6b; }
+
+/* Safety and regulatory notes. */
+.note-row { display:flex; gap:.7rem; padding:.6rem 0;
+  border-bottom:1px solid var(--gb-line); }
+.note-row:last-child { border-bottom:0; }
+.note-tag { flex:0 0 7.5rem; font-size:.68rem; font-weight:700;
+  text-transform:uppercase; letter-spacing:.05em; padding:.18rem .45rem;
+  border-radius:6px; align-self:flex-start; text-align:center; }
+.note-high    { background:#fbe1de; color:#a4241b; }
+.note-caution { background:#fdf0dc; color:#8a5310; }
+.note-info    { background:#e7eef7; color:#23558c; }
+.note-title { font-weight:600; color:var(--gb-ink); }
+.note-detail { font-size:.88rem; color:#43535c; }
+.note-src { font-size:.78rem; }
+
+/* Adverse event report summary. */
+.ae-block { margin-bottom:1rem; }
+.ae-head { font-weight:600; color:var(--gb-ink); margin-bottom:.35rem; }
+.ae-row { display:grid; grid-template-columns:minmax(8rem, 16rem) 1fr 3.5rem;
+  gap:.6rem; align-items:center; font-size:.85rem; padding:.12rem 0; }
+.ae-bar { height:.55rem; background:#dfe6e9; border-radius:999px; overflow:hidden; }
+.ae-bar span { display:block; height:100%; background:#6a8fb3; }
+.ae-n { text-align:right; color:#5a6b74; font-variant-numeric:tabular-nums; }
+
+/* Set directly rather than through a Bootstrap theme variable, so bslib does
+   not have to recompile Sass on every visitor's first load. */
+.btn-primary { background-color:var(--gb-accent); border-color:var(--gb-accent); }
+.btn-primary:hover, .btn-primary:focus {
+  background-color:#095448; border-color:#095448;
+}
+.form-check-input:checked { background-color:var(--gb-accent);
+  border-color:var(--gb-accent); }
+a { color:var(--gb-accent); }
+
+/* Bootstrap and reactable each set their own font stack; without this the
+   result table and the drug page keep the browser default while the rest of
+   the page uses Inter. The product names in the results list were the most
+   visible case. */
+body, .card, .rt-table, .rt-th, .rt-td, .btn, .form-control, .form-select,
+h1, h2, h3, h4, h5, h6, label, .modal-content {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+               'Helvetica Neue', Arial, sans-serif;
+}
+
+.muted { color:#8a969d; font-style:italic; }
+.update-line { display:flex; align-items:baseline; gap:.5rem; flex-wrap:wrap;
+  margin-top:1rem; font-size:.9rem; color:#5a6b74; }
+.update-line .update-dot { width:.5rem; height:.5rem; border-radius:50%;
+  background:#c3ccd1; flex:0 0 auto; align-self:center; }
+.update-line.has-changes { color:var(--gb-ink); }
+.update-line.has-changes .update-dot { background:var(--gb-accent); }
+.update-line strong { color:var(--gb-ink); }
+/* Set apart from the report link so the cadence reads as context, not a claim
+   about what changed. Single quotes: this is a double-quoted R string. */
+.update-line .update-next { color:#8a969d; font-size:.85rem;
+  padding-left:.55rem; border-left:1px solid #dfe5e8; }
+.update-tbl { width:100%; border-collapse:collapse; font-size:.88rem; }
+.update-tbl th { text-align:left; font-size:.7rem; text-transform:uppercase;
+  letter-spacing:.08em; color:#7b8b94; padding:0 .8rem .4rem 0;
+  border-bottom:1.5px solid var(--gb-line); }
+.update-tbl td { padding:.45rem .8rem .45rem 0;
+  border-bottom:1px solid var(--gb-line); vertical-align:top; }
+.update-tbl td:first-child { font-weight:600; }
+.kind-tag { display:inline-block; font-size:.68rem; font-weight:700;
+  text-transform:uppercase; letter-spacing:.05em; padding:.14rem .45rem;
+  border-radius:999px; white-space:nowrap; }
+.kind-conv { background:#fdf0dc; color:#8a5310; }
+.kind-new  { background:#e4f1ec; color:#0b6b5e; }
+.kind-chg  { background:#e7eef7; color:#23558c; }
+.kind-wd   { background:#fbe6e6; color:#8f2626; }
+/* The product name in a result row: a real button, styled as the heading it
+   reads as. Focus is visible because a keyboard user needs to see where they
+   are, which is the whole point of making it focusable. */
+.row-open {
+  background:none; border:0; padding:0; margin:0; font:inherit;
+  font-weight:700; color:var(--gb-ink); text-align:left; cursor:pointer;
+}
+.row-open:hover { color:var(--gb-accent); text-decoration:underline; }
+.row-open:focus-visible {
+  outline:2px solid var(--gb-accent); outline-offset:2px; border-radius:2px;
+}
+.field-label { font-size:.72rem; text-transform:uppercase; letter-spacing:.07em;
+  color:#7b8b94; font-weight:700; margin-bottom:.15rem; }
+.field-value { margin-bottom:.9rem; color:var(--gb-ink); }
+.dose-card { border:1px solid var(--gb-line); border-left:4px solid var(--gb-accent);
+  border-radius:10px; background:#fff; padding:.9rem 1rem; margin-bottom:.75rem; }
+.dose-pop { font-weight:700; color:var(--gb-ink); margin-bottom:.35rem; }
+.extralabel { border-left-color:#b0762a; }
+.doc-link { display:block; padding:.45rem 0; border-bottom:1px solid var(--gb-line); }
+.label-primary { border:1px solid var(--gb-line); border-left:4px solid var(--gb-accent);
+  border-radius:10px; background:#fff; padding:.9rem 1rem; }
+.label-primary a { font-weight:700; font-size:1.02rem; }
+.src-badge { display:inline-block; font-size:.68rem; font-weight:700;
+  text-transform:uppercase; letter-spacing:.06em; padding:.16rem .5rem;
+  border-radius:999px; background:#e4f1ec; color:#0b6b5e; margin-left:.4rem;
+  vertical-align:2px; }
+.src-badge.tier2 { background:#e7eef7; color:#23558c; }
+.src-badge.tier3 { background:#e7eef7; color:#23558c; }
+.src-badge.tier4 { background:#f2eef7; color:#5a3d8a; }
+.src-badge.tier5 { background:#eceff1; color:#546069; }
+.what-is { color:#5a6b74; font-size:.83rem; margin-top:.2rem; }
+.cite { color:#7b8b94; font-size:.78rem; }
+.gb-footer { color:#7b8b94; font-size:.82rem; padding:2rem 0 1rem; }
+.disclaimer { background:#fff8e6; border:1px solid #f0dfae; border-radius:10px;
+  padding:.75rem 1rem; font-size:.85rem; color:#6b551f; }
+
+/* -- plain web version ----------------------------------------------------- */
+/* Everything above is the Shiny app's stylesheet, unchanged. */
+
+/* Bootstrap animates scrolling, which left drug pages opening part-way down,
+   below their alerts. */
+:root { scroll-behavior:auto !important; }
+.gb-page { max-width:1320px; margin:0 auto; padding:0 12px; }
+.gb-card { margin-bottom:1rem; }
+.species-tile { text-decoration:none; }
+.species-tile .count, .species-tile .major { display:block; }
+#home_form .btn { height:100%; }
+.gb-crumbs { display:flex; align-items:center; gap:1rem; margin:1rem 0 .5rem; }
+.field-value { overflow-x:auto; }
+#update_dialog { border:0; border-radius:12px; padding:0; width:min(800px, 94vw);
+  box-shadow:0 20px 60px rgba(12,40,50,.3); }
+#update_dialog::backdrop { background:rgba(20,35,42,.5); }
+#update_dialog .dlg { padding:1.25rem; }
+
+/* A failed load must never read as "nothing to warn about". */
+.load-error { background:#fdecea; border:2px solid #b42318; color:#6e1a13;
+  border-radius:10px; padding:1rem 1.2rem; margin:1rem 0; }
+.load-error a { color:inherit; }
+.loading { color:#5a6b74; padding:1.5rem 0; }
+
+.form-check-label { margin-left:.4rem; }
+#results { overflow-x:auto; }
+.res-tbl .status-cell { white-space:normal; }
+.res-tbl td:nth-child(4) { min-width:11.5rem; }
+.res-tbl { width:100%; border-collapse:collapse; font-size:.92rem; }
+.res-tbl th { text-align:left; vertical-align:bottom; padding:0;
+  border-bottom:2px solid var(--gb-line); }
+.res-tbl th button { all:unset; cursor:pointer; font-weight:600; padding:.45rem .5rem;
+  display:block; box-sizing:border-box; width:100%; }
+.res-tbl th button:focus-visible { outline:2px solid var(--gb-accent); }
+.res-tbl th[aria-sort=ascending] button::after { content:' ▲'; font-size:.7em; }
+.res-tbl th[aria-sort=descending] button::after { content:' ▼'; font-size:.7em; }
+.res-tbl td { padding:.4rem .5rem; border-bottom:1px solid #eef2f4; vertical-align:top; }
+.res-tbl tbody tr { cursor:pointer; }
+.res-tbl tbody tr:hover { background:#f3f8f7; }
+.res-tbl a.row-open { text-decoration:none; }
+.res-tbl a.row-open:hover { text-decoration:underline; }
+.pager { display:flex; flex-wrap:wrap; gap:.75rem; align-items:center;
+  justify-content:space-between; margin-top:.8rem; font-size:.9rem; color:#5a6b74; }
+.pager select { width:auto; display:inline-block; }
+
+/* On a phone the eight-column table becomes one block per product. */
+@media (max-width: 900px) {
+  .res-tbl thead { display:none; }
+  .res-tbl, .res-tbl tbody, .res-tbl tr, .res-tbl td { display:block; }
+  .res-tbl tr { padding:.7rem 0; border-bottom:1px solid var(--gb-line); }
+  .res-tbl td { border:0; padding:.12rem 0; }
+  .res-tbl td:empty { display:none; }
+  .res-tbl td[data-label]::before { content:attr(data-label) ': '; color:#7b8b94;
+    font-size:.8rem; }
+  .res-tbl .row-open { font-size:1.05rem; }
+  .status-cell { white-space:normal; }
+  .note-row { flex-direction:column; gap:.35rem; }
+  .note-tag { flex:none; }
+  .ae-row { grid-template-columns:minmax(6rem, 10rem) 1fr 3rem; }
+}
+@media print { .gb-crumbs { display:none; } }

@@ -322,68 +322,33 @@ The pipeline does the same in `decode_fda_signs()`. Without it a dose read
 
 ## Publishing as a website
 
-An ordinary Shiny app needs a running R process, which GitHub Pages does not
-provide. This project therefore also builds a **shinylive** version: R itself
-is compiled to WebAssembly and the app runs entirely in the visitor's browser,
-so the "server" is only a static file host.
+The published site is plain web pages. `web/build.R` renders every drug page in
+R, once, and visitors download the finished HTML plus a search list: about
+0.2 MB on the first visit and about 4 KB per drug page. See
+[web/README.md](web/README.md).
 
 ```bash
-Rscript scripts/build_static_site.R   # -> docs/
+Rscript web/build.R   # -> web/dist/
 ```
 
-`.github/workflows/update-and-deploy.yml` runs that monthly (and on any push
-that touches the app or pipeline), then publishes to GitHub Pages. To enable
-it: **Settings → Pages → Source: GitHub Actions**.
+`.github/workflows/update-and-deploy.yml` runs that monthly, weekly (after the
+shortage and recall checks) and on any push that touches the site or pipeline,
+then publishes to GitHub Pages. To enable it: **Settings → Pages → Source:
+GitHub Actions**. The built site is uploaded as a Pages artifact, never
+committed.
 
-The built site is uploaded as a Pages artifact, never committed — it is ~68 MB,
-most of it the WebAssembly R runtime, and committing it monthly would grow the
-repository without bound. `docs/` and `build/` are gitignored.
+The build stops, leaving the published site as it was, if a clinical table is
+missing or a page is incomplete.
 
-### Why the app reads RDS, not parquet
+### The earlier shinylive build
 
-The pipeline writes every table twice: `.parquet` as the archival copy, and a
-`.rds` twin that the app reads. shinylive decides what to ship by scanning the
-app source for package references, so a single `arrow` reference in `global.R`
-put the (large) arrow WebAssembly build into every visitor's download for a
-code path the browser never takes. Reading RDS with base R removed it:
-
-| | before | after |
-| --- | --- | --- |
-| Data payload | 3.6 MB | **1.15 MB** |
-| Site on disk | 106 MB | **68 MB** |
-
-If you add a package to the app, check what it drags into the bundle:
-
-```bash
-ls docs/shinylive/webr/packages/
-```
-
-The build also customises the page shell shinylive emits, which by default is
-titled "Shiny App" and shows no explanation of the wait. It sets the real
-title and adds a first-load notice telling the visitor the app is downloading
-R and roughly how long that takes. The notice hides itself once the app's
-landing page is on screen, and carries a dismiss link and a hard timeout so it
-can never sit over a working app.
-
-The `/edit/` entry point shinylive ships — a live code editor over the app
-source — is deleted. Nothing done there could change the deployed site, but
-this is a clinical reference and an editable view invites someone to alter a
-dose and screenshot the result as though it came from the published tool.
-
-### Trade-offs of the static build
-
-- **First visit is slow.** The browser downloads the R runtime and packages
-  (tens of MB) before the app starts. It is cached afterwards, so repeat
-  visits are fast — but a vet opening it once on clinic wifi will wait. The
-  first-load notice above exists so that wait does not look like a broken page.
-- **No server means no server costs, and no usage limits.**
-- All data is public FDA data, so shipping it to the browser is fine.
-
-If first-load time matters more than free hosting, deploy the *ordinary* Shiny
-app instead — [Posit Connect Cloud](https://connect.posit.cloud) publishes
-directly from a GitHub repo and has a free tier, and shinyapps.io is the
-older equivalent. Both run real R servers, so the app starts instantly and
-`docs/` is not needed at all.
+Until December 2026 the site was the Shiny app itself, run in the visitor's
+browser by shinylive. That sent every visitor the R runtime, roughly 55 MB, so
+the first visit was slow. `scripts/build_static_site.R` still builds it, and
+`app/` still runs locally as a Shiny app. If you go back to it: the app reads
+RDS rather than parquet so that shinylive does not bundle `arrow`, and the
+build deletes shinylive's `/edit/` code editor so nobody can alter a dose and
+screenshot it.
 
 ## Known limitations
 

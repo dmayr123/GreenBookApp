@@ -17,7 +17,7 @@ are the way they are and what is still open.
 
 An R/Shiny dashboard over FDA's Approved Animal Drug Products (the Green Book),
 for practicing veterinarians. Data comes from the Animal Drugs @ FDA REST API
-and is published as a static **shinylive** site on GitHub Pages
+and is published as a static site of pre-rendered pages on GitHub Pages
 (`dmayr123/GreenBookApp`, https://dmayr123.github.io/GreenBookApp/). The
 pipeline is the numbered scripts in `R/` (`01`–`08`); the app is `app/`.
 
@@ -224,6 +224,21 @@ pipeline is the numbered scripts in `R/` (`01`–`08`); the app is `app/`.
      Species
 9. **Not yet done:** a full local static-site build after the S1 changes (CI
    built it successfully). *[S1 2026-09-18]*
+
+## Published site: plain web version
+
+- The live site is built from `web/`, switched from shinylive at the user's
+  request on 2026-12-28 because the first load was too slow. Drug pages are
+  rendered in R at build time (`web/pages.R`); JavaScript only searches and
+  navigates. See `web/README.md`. *[S4 2026-12-28]*
+- **To change the live site, edit `web/pages.R`, not `app/app.R`.** Search rules
+  are in both `R/search.R` and `web/app.js`. `app/global.R` and `R/` feed both.
+- `web/tests/` compares it with the Shiny app: all 2,876 products and 5,543
+  searches matched before the switch. *[S4 2026-12-28]*
+- shinylive notes elsewhere in this file describe the earlier site. Its build
+  script is kept as the way back.
+- `web/shinylive-sw.js` clears the old site out of returning visitors'
+  browsers. Keep it.
 
 ## Working conventions for Claude in this repo
 
