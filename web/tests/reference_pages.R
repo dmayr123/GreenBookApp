@@ -16,7 +16,8 @@ today <- switch(mode, now = base::Sys.Date(), fresh = checked + 2, later = as.Da
 assign("Sys.Date", function() today, envir = globalenv())   # the app looks here first
 
 sp  <- readRDS("data/processed/product_species.rds")
-ids <- sort(readRDS("data/processed/products.rds")$proprietaryNameId)
+prod <- readRDS("data/processed/products.rds")   # build.R leaves out products with no application
+ids <- sort(prod$proprietaryNameId[prod$applicationId %in% readRDS("data/processed/applications.rds")$applicationId])
 if (mode == "later") ids <- ids[seq(1, length(ids), by = 20)]
 ids <- ids[seq_along(ids) %% shards == shard - 1]
 own <- unique(sp[sp$proprietaryNameId %in% ids, c("proprietaryNameId", "speciesGroup")])

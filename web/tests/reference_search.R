@@ -30,7 +30,7 @@ tab <- NULL
 testServer("app", {
   # Twice: the app ignores the first value an input reports.
   session$setInputs(withdrawn = FALSE); session$setInputs(withdrawn = TRUE); session$elapse(1000)
-  stopifnot(nrow(hits()) == nrow(SEARCH_INDEX))
+  stopifnot(nrow(hits()) == sum(!is.na(SEARCH_INDEX$category)))
   tab <<- output$results
 })
 setwd(root); dir.create("web/tests/ref", showWarnings = FALSE)

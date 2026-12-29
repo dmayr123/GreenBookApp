@@ -11,6 +11,15 @@ stopifnot(dir.exists("R"), dir.exists("app"), dir.exists("data/processed"))
 DIST <- "web/dist"
 OUT  <- "web/.dist-new"   # swapped in at the end, so a failed build changes nothing
 
+# Stop with the reason. On GitHub it is also shown on the run's summary page,
+# where it can be read without opening the log.
+fail <- function(...) {
+  msg <- paste0(...)
+  if (nzchar(Sys.getenv("GITHUB_ACTIONS")))
+    cat("::error title=Site build stopped::", gsub("\n", "%0A", msg), "\n", sep = "")
+  stop(msg, call. = FALSE)
+}
+
 # -- refuse to publish with a table missing ----------------------------------
 #
 # global.R copes with a missing optional table by carrying on without it. On a
@@ -29,7 +38,7 @@ rows <- vapply(c(REQUIRED, OPTIONAL), function(t) {
 }, 0L)
 empty <- names(rows)[rows == 0]
 if (any(empty %in% REQUIRED)) {
-  stop("Refusing to build, missing or empty: ",
+  fail("Refusing to build, missing or empty: ",
        paste(intersect(empty, REQUIRED), collapse = ", "))
 }
 if (length(empty)) message("Building without: ", paste(empty, collapse = ", "))
@@ -37,8 +46,25 @@ if (length(empty)) message("Building without: ", paste(empty, collapse = ", "))
 setup <- function() suppressPackageStartupMessages({
   source("app/global.R", encoding = "UTF-8")
   source("web/pages.R", encoding = "UTF-8")
+  # FDA sometimes drops an application but leaves its products behind. With no
+  # application there is no status, sponsor or type to show, and the Shiny app
+  # never lists them either (its type filter excludes them).
+  NO_APPLICATION <<- PRODUCTS |> filter(!applicationId %in% APPLICATIONS$applicationId)
+  gone <- NO_APPLICATION$proprietaryNameId
+  PRODUCTS     <<- PRODUCTS     |> filter(!proprietaryNameId %in% gone)
+  SEARCH_INDEX <<- SEARCH_INDEX |> filter(!proprietaryNameId %in% gone)
+  SPECIES      <<- SPECIES      |> filter(!proprietaryNameId %in% gone)
+  SPECIES_TILES <<- species_tile_counts()
 })
 setup()
+if (nrow(NO_APPLICATION)) {
+  message("Left out, no application record at FDA: ",
+          paste(NO_APPLICATION$proprietaryName, collapse = "; "))
+}
+# A few is normal. Many means the applications table itself is damaged.
+if (nrow(NO_APPLICATION) > 20) {
+  fail("Refusing to build: ", nrow(NO_APPLICATION), " products have no application record.")
+}
 stopifnot(!anyDuplicated(PRODUCTS$proprietaryNameId),
           setequal(PRODUCTS$proprietaryNameId, SEARCH_INDEX$proprietaryNameId))
 
@@ -55,17 +81,23 @@ n_work <- max(1, min(10, parallel::detectCores() - 2))
 message("Rendering ", nrow(PRODUCTS), " drug pages on ", n_work, " workers ...")
 cl <- parallel::makePSOCKcluster(n_work)
 parallel::clusterExport(cl, c("setup", "OUT", "put", "put_json"))
-invisible(parallel::clusterEvalQ(cl, setup()))
-written <- parallel::parLapplyLB(cl, PRODUCTS$proprietaryNameId, function(pid) {
-  p <- drug_page(pid)
-  put_json(p, paste0("data/drugs/", pid, ".json"))
-  # The name must be on the page: catches a page rendered from nothing.
-  grepl(htmltools::htmlEscape(p$name), p$pre, fixed = TRUE) && nzchar(p$dose$any)
-}, chunk.size = 40)
+invisible(parallel::clusterEvalQ(cl, { setup(); NULL }))
+problems <- unlist(parallel::parLapplyLB(cl, PRODUCTS$proprietaryNameId, function(pid) {
+  tryCatch({
+    p <- drug_page(pid)
+    put_json(p, paste0("data/drugs/", pid, ".json"))
+    # The name must be on the page: catches a page rendered from nothing.
+    if (!grepl(htmltools::htmlEscape(p$name), p$pre, fixed = TRUE) || !nzchar(p$dose$any))
+      stop("page is incomplete")
+    NULL
+  }, error = function(e) paste0("product ", pid, ": ", conditionMessage(e)))
+}, chunk.size = 40))
 parallel::stopCluster(cl)
-if (!all(unlist(written)) ||
-    length(list.files(file.path(OUT, "data", "drugs"))) != nrow(PRODUCTS)) {
-  stop("Some drug pages did not render completely.")
+if (length(problems)) {
+  fail(length(problems), " drug pages did not render:\n", paste(head(problems, 10), collapse = "\n"))
+}
+if (length(list.files(file.path(OUT, "data", "drugs"))) != nrow(PRODUCTS)) {
+  fail("Some drug pages were not written.")
 }
 
 # -- search list ---------------------------------------------------------------
