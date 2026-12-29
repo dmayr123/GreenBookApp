@@ -294,6 +294,25 @@ Note that a search for `CA1` also returns `Tetroxy HCA-1400` and
 `Tetroxy HCA-1772`. Those are correctly classified ANADA generics; they match
 only because "HCA-1400" contains the letters `ca1`.
 
+### FDA's catalog has no status for a lapsed conditional approval
+
+A conditional approval that reaches its five-year limit without full approval
+ends, and the product becomes an unapproved animal drug. FDA announces this in
+a Dear Veterinarian letter, but the catalog has no status code for it and the
+name keeps `-CA1`. CANALEVIA-CA1 (141-552, ended 10 December 2026) still read
+"Conditional Approval" for this reason.
+
+`R/approval_status.R` corrects the type to **Unapproved** and the status to
+"Approval ended" when the app loads, from either source:
+
+1. `data/reference/approval_ended.csv`, curated, with the end date and reason,
+2. a letter titled "... No Longer Conditionally Approved" that names the
+   product, picked up by the weekly check. Add a CSV row afterwards to supply
+   the date and reason, and to keep the status if FDA removes the letter.
+
+Only products still detected as conditional are changed, so a later full
+approval (which drops the `-CA1` name) clears the override.
+
 ### Comparison operators in dose text
 
 ADAFDA stores `≤` and `≥` as the literal strings `lessThanEqualTo` and

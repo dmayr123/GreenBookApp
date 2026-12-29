@@ -44,7 +44,8 @@ file_copy(dir_ls("app", glob = "*.R"), BUILD, overwrite = TRUE)
 # shinylive decides what to bundle by scanning source for library() calls,
 # including them would drag arrow, httr2 and jsonlite into every visitor's
 # download for no benefit.
-APP_MODULES <- c("search.R", "species_taxonomy.R", "drug_classes.R")
+APP_MODULES <- c("search.R", "species_taxonomy.R", "drug_classes.R",
+                 "approval_status.R")
 file_copy(path("R", APP_MODULES), path(BUILD, "R"), overwrite = TRUE)
 
 # Only the processed tables ship. The raw payloads under data/raw are ~200 MB
@@ -63,7 +64,7 @@ for (f in rds) {
                "{prettyunits::pretty_bytes(file_info(f)$size)}"))
 }
 
-file_copy("data/reference/guidelines.csv",
+file_copy(path("data", "reference", c("guidelines.csv", "approval_ended.csv")),
           path(BUILD, "data", "reference"), overwrite = TRUE)
 
 # -- refuse to ship code that does not parse ---------------------------------

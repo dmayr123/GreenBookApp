@@ -57,6 +57,8 @@ body {
 .cat-generic    { background:#e7eef7; color:#23558c; }
 .cat-conditional{ background:#fdf0dc; color:#8a5310; }
 .cat-eua        { background:#f6e6f0; color:#7c2a5c; }
+/* Solid, unlike the other types: this product cannot legally be sold. */
+.cat-unapproved { background:#8f1d14; color:#fff; }
 .cat-other      { background:#eceff1; color:#546069; }
 /* Withdrawn is slate rather than red: red now means RX, and the two sit side
    by side in the Status column. */
@@ -443,6 +445,25 @@ field <- function(label, value) {
 
 #' "1 June 2025". Windows' strftime has no %-d, hence the sub().
 fmt_day <- function(d) sub("^0", "", format(d, "%d %B %Y"))
+
+#' Alert for a product whose conditional approval has ended, or NULL.
+approval_ended_ui <- function(app_id) {
+  e <- ENDED_APPROVALS |> filter(applicationId == app_id) |> slice(1)
+  if (nrow(e) == 0) return(NULL)
+  div(class = "avail-alert avail-recall", role = "alert",
+    span(class = "avail-icon", `aria-hidden` = "true", "!"),
+    div(class = "avail-body",
+      div(class = "avail-title", "Unapproved: conditional approval has ended"),
+      paste0("FDA's conditional approval ",
+             if (!is.na(e$ended)) paste0("ended on ", fmt_day(e$ended))
+             else "is no longer in effect",
+             ". This is now an unapproved animal drug with no legal marketing ",
+             "status, and it cannot be legally sold.",
+             if (!is.na(e$reason)) paste0(" ", e$reason) else "",
+             " The labeling and doses below date from the conditional approval."),
+      div(class = "avail-meta", "Source: ",
+          tags$a(href = e$url, target = "_blank", rel = "noopener", e$title))))
+}
 
 #' The availability section at the top of a drug page.
 #'
@@ -1109,6 +1130,7 @@ server <- function(input, output, session) {
                 " and by FDA's own indication text" else
                 " and by the product's DailyMed label"))
         else NULL,
+        approval_ended_ui(prod$applicationId),
         # Shortage and discontinuation status, directly under the name: it is
         # the first thing that decides whether the rest of the page matters.
         availability_ui(pid),

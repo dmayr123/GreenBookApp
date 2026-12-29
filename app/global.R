@@ -27,6 +27,7 @@ ref  <- function(f) file.path(APP_ROOT, "data", "reference", f)
 src("species_taxonomy.R")
 src("drug_classes.R")
 src("search.R")
+src("approval_status.R")
 
 # -- data --------------------------------------------------------------------
 
@@ -135,6 +136,14 @@ SAFETY_META <- read_table("safety_alerts_meta") %||%
   tibble(source = character(), title = character(), url = character(),
          checkedDate = as.Date(character()))
 
+# Conditional approvals that have lapsed. FDA's catalog has no status for
+# this, so the correction is made here; see R/approval_status.R.
+ENDED_APPROVALS <- find_ended_approvals(
+  APPLICATIONS, PRODUCTS, SAFETY_ALERTS,
+  read.csv(ref("approval_ended.csv"), stringsAsFactors = FALSE))
+APPLICATIONS <- mark_ended_approvals(APPLICATIONS, ENDED_APPROVALS)
+SEARCH_INDEX <- mark_ended_approvals(SEARCH_INDEX, ENDED_APPROVALS)
+
 # FDA CVM adverse event reports by ingredient and species, from openFDA
 # (R/08_adverse_events.R).
 ADVERSE_EVENTS <- read_table("adverse_events") %||%
@@ -204,7 +213,7 @@ GUIDELINES <- if (file.exists(ref("guidelines.csv"))) {
 DATA_BUILT <- format(file.info(proc("search_index.rds"))$mtime, "%d %b %Y")
 
 CATEGORIES <- c("NADA / Approved", "ANADA / Generic", "Conditional Approval",
-                "Emergency Use Authorization")
+                "Emergency Use Authorization", UNAPPROVED_CATEGORY)
 
 # -- display helpers ---------------------------------------------------------
 
@@ -215,6 +224,7 @@ category_class <- function(x) {
     x == "ANADA / Generic"             ~ "cat-generic",
     x == "NADA / Approved"             ~ "cat-approved",
     x == "Emergency Use Authorization" ~ "cat-eua",
+    x == UNAPPROVED_CATEGORY           ~ "cat-unapproved",
     TRUE                               ~ "cat-other"
   )
 }
