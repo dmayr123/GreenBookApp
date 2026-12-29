@@ -75,6 +75,13 @@ jobs:
             any::httr2, any::arrow, any::fs, any::glue, any::prettyunits,
             any::htmltools, any::rvest
 
+      # setup-r exports TZ=UTC for every later step, which overrides the
+      # workflow-level TZ above and dated evening runs a day ahead. Must stay
+      # after the R setup steps and before anything that writes a date.
+      - name: Use Central time for dates
+        run: |
+          echo "TZ=America/Chicago" >> "$GITHUB_ENV"
+
       # Restoring the raw payloads turns the monthly run into an incremental
       # diff instead of a full re-crawl. The key rotates monthly so the cache
       # cannot go stale indefinitely; restore-keys let a new month start from
